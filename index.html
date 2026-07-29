@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grocery List App</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Loading screen -->
+  <div id="loader" class="loader" aria-hidden="true"><div class="spinner"></div></div>
+
+  <!-- Offline indicator -->
+  <div id="offlineBanner" class="offline-banner" hidden role="status">📡 You're offline — changes are saved locally on this device.</div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <h1>🛒 Grocery List</h1>
+    </div>
+    <div class="header-actions">
+      <button id="historyBtn" class="icon-btn" aria-label="View shopping history" title="History">🕒</button>
+      <button id="exportBtn" class="icon-btn" aria-label="Export list as JSON" title="Export JSON">⬇️</button>
+      <label class="icon-btn" title="Import JSON">
+        ⬆️
+        <input type="file" id="importInput" accept="application/json" hidden aria-label="Import list from JSON file" />
+      </label>
+      <button id="printBtn" class="icon-btn" aria-label="Print shopping list" title="Print list">🖨️</button>
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- Dashboard -->
+    <section class="dashboard" aria-label="Shopping statistics">
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">📦</span>
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Total Items</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">✅</span>
+        <span class="stat-value" id="statCompleted">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">⏳</span>
+        <span class="stat-value" id="statPending">0</span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">🔴</span>
+        <span class="stat-value" id="statHighPriority">0</span>
+        <span class="stat-label">High Priority</span>
+      </div>
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Shopping Progress</span>
+          <span id="progressText">0 / 0 · 0%</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Shopping progress">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="categoryStatsRow" class="category-stats-row" aria-label="Items per category"></div>
+
+    <!-- Add item form -->
+    <section class="card add-section" aria-label="Add grocery item">
+      <h2 class="section-title">Add Grocery Item</h2>
+      <form id="itemForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="itemName">Item Name</label>
+            <input type="text" id="itemName" name="name" placeholder="e.g. Bananas" autocomplete="off" />
+            <p class="error-text" id="nameError" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="itemQty">Quantity</label>
+            <input type="number" id="itemQty" name="quantity" min="1" step="1" value="1" />
+            <p class="error-text" id="qtyError" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="itemUnit">Unit</label>
+            <select id="itemUnit" name="unit">
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">Litre (L)</option>
+              <option value="ml">ml</option>
+              <option value="pcs" selected>pcs</option>
+              <option value="pack">pack</option>
+              <option value="bottle">bottle</option>
+              <option value="dozen">dozen</option>
+              <option value="box">box</option>
+              <option value="can">can</option>
+              <option value="jar">jar</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory" name="category">
+              <option value="vegetables">🥦 Vegetables</option>
+              <option value="fruits">🍎 Fruits</option>
+              <option value="meat">🥩 Meat</option>
+              <option value="dairy">🥛 Dairy</option>
+              <option value="bakery">🍞 Bakery</option>
+              <option value="drinks">🥤 Drinks</option>
+              <option value="snacks">🍬 Snacks</option>
+              <option value="household">🧴 Household</option>
+              <option value="petfood">🐶 Pet Food</option>
+              <option value="others" selected>📦 Others</option>
+            </select>
+          </div>
+
+          <fieldset class="priority-group form-group span-2">
+            <legend>Priority</legend>
+            <label class="priority-pill priority-high">
+              <input type="radio" name="priority" value="high" /><span>🔴 High</span>
+            </label>
+            <label class="priority-pill priority-medium">
+              <input type="radio" name="priority" value="medium" checked /><span>🟠 Medium</span>
+            </label>
+            <label class="priority-pill priority-low">
+              <input type="radio" name="priority" value="low" /><span>🟢 Low</span>
+            </label>
+          </fieldset>
+
+          <div class="form-group span-2">
+            <label for="itemNotes">Notes (optional)</label>
+            <textarea id="itemNotes" name="notes" rows="2" placeholder="e.g. Get the ripe ones"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="formSubmitBtn" class="btn btn-primary">➕ Add Item</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-ghost" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Toolbar: search, filter, sort, bulk actions -->
+    <section class="toolbar-section" aria-label="Search, filter and sort">
+      <div class="toolbar-row search-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="searchInput" placeholder="Search groceries..." aria-label="Search groceries" />
+        </div>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="vegetables">🥦 Vegetables</option>
+          <option value="fruits">🍎 Fruits</option>
+          <option value="meat">🥩 Meat</option>
+          <option value="dairy">🥛 Dairy</option>
+          <option value="bakery">🍞 Bakery</option>
+          <option value="drinks">🥤 Drinks</option>
+          <option value="snacks">🍬 Snacks</option>
+          <option value="household">🧴 Household</option>
+          <option value="petfood">🐶 Pet Food</option>
+          <option value="others">📦 Others</option>
+        </select>
+        <select id="priorityFilter" aria-label="Filter by priority">
+          <option value="all">All Priorities</option>
+          <option value="high">🔴 High</option>
+          <option value="medium">🟠 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort items">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="alphabetical">Alphabetical (A–Z)</option>
+          <option value="priority">By Priority</option>
+          <option value="category">By Category</option>
+        </select>
+      </div>
+
+      <div class="toolbar-row chip-row" role="group" aria-label="Quick filters">
+        <button class="chip active" data-status="all">All</button>
+        <button class="chip" data-status="pending">Pending</button>
+        <button class="chip" data-status="completed">Completed</button>
+        <button class="chip" data-status="favorites">⭐ Favorites</button>
+        <button class="chip" data-status="pinned">📌 Pinned</button>
+        <button class="chip" data-status="recent">🕒 Recent</button>
+      </div>
+
+      <div class="toolbar-row action-row">
+        <label class="select-all-label">
+          <input type="checkbox" id="selectAllCheckbox" aria-label="Select all visible items" />
+          Select All
+        </label>
+        <div class="action-buttons">
+          <button id="deleteSelectedBtn" class="btn btn-danger-outline" hidden>🗑 Delete Selected (<span id="selCount">0</span>)</button>
+          <button id="deleteCompletedBtn" class="btn btn-ghost">Delete Completed</button>
+          <button id="clearAllBtn" class="btn btn-ghost danger-text">Clear All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Item list -->
+    <section class="list-section" aria-label="Grocery items">
+      <ul id="itemList" class="item-list"></ul>
+      <div id="emptyState" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">🛒</div>
+        <p class="empty-text">Your grocery list is empty. Add your first item above!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirmation modal -->
+  <div id="confirmModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-ghost">Cancel</button>
+        <button id="confirmOk" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History side panel -->
+  <aside id="historyPanel" class="side-panel" hidden aria-hidden="true" aria-label="Shopping history">
+    <div class="side-panel-header">
+      <h2>🕒 Shopping History</h2>
+      <button id="closeHistory" class="icon-btn" aria-label="Close history">✕</button>
+    </div>
+    <ul id="historyList" class="history-list"></ul>
+    <button id="clearHistoryBtn" class="btn btn-ghost danger-text">Clear History</button>
+  </aside>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
